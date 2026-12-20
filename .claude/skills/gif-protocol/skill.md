@@ -24,8 +24,8 @@ frames[0].save(
     append_images=frames[1:],
     duration=frame_duration,
     loop=0,
-    disposal=2,       # REQUIRED: restore to background between frames
-    optimize=False,    # REQUIRED: full frames, no inter-frame diffs
+    disposal=2,  # REQUIRED: restore to background between frames
+    optimize=False,  # REQUIRED: full frames, no inter-frame diffs
 )
 ```
 

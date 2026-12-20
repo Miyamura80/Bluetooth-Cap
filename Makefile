@@ -227,9 +227,15 @@ docs_lint: ## Lint docs links
 	@cd docs && bun run lint:links
 	@echo "$(GREEN)✅Docs linting completed.$(RESET)"
 
-lint_links: ## Lint all markdown links using pytest-check-links
+# In the Claude Code cloud sandbox (CLAUDE_CODE_REMOTE=true) outbound HTTP goes
+# through an allowlist proxy that 403s most hosts, so external results there say
+# nothing about dead links: check local links only. CI and local runs check all.
+LINK_CHECK_SANDBOX_IGNORE := $(if $(filter true,$(CLAUDE_CODE_REMOTE)),--check-links-ignore "https?://.*",)
+
+lint_links: ## Lint all markdown links using pytest-check-links (local links only in the Claude Code cloud sandbox)
 	@echo "$(YELLOW)🔍Linting all markdown links with pytest-check-links...$(RESET)"
-	@find . -name "*.md" -not -path "./.venv/*" -not -path "./.venv-test/*" -not -path "./node_modules/*" -not -path "./docs/node_modules/*" | xargs uv run pytest -p no:cov -o "addopts=" --check-links --check-links-ignore "http://localhost:.*"
+	@if [ "$(CLAUDE_CODE_REMOTE)" = "true" ]; then echo "$(YELLOW)Claude Code cloud sandbox detected (CLAUDE_CODE_REMOTE=true): checking local links only. External links are checked in CI.$(RESET)"; fi
+	@find . -name "*.md" -not -path "./.venv/*" -not -path "./.venv-test/*" -not -path "./node_modules/*" -not -path "./docs/node_modules/*" | xargs uv run pytest -p no:cov -o "addopts=" --check-links --check-links-ignore "http://localhost:.*" $(LINK_CHECK_SANDBOX_IGNORE)
 	@echo "$(GREEN)✅Link linting completed.$(RESET)"
 
 agents_validate: ## Validate AGENTS.md content
