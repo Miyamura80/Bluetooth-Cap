@@ -44,6 +44,7 @@ Enforced by ruff (config in `pyproject.toml`). snake_case functions, CamelCase c
 
 ```python
 from common import global_config
+
 global_config.ble.device_name  # "LED_BLE_62F7C880"
 ```
 

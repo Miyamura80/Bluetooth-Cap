@@ -94,7 +94,7 @@ def make_payload(command: int, data: bytes = b"") -> bytes:
 
 **Relevant code:**
 ```python
-+ bytes([0x00, slot])
++bytes([0x00, slot])
 ```
 
 **Resolution:** Disagree this warrants a fix here. The CLI layer (typer) constrains slot to int, and all callers pass values from `--slot` options documented as 1-9. Transport is an internal module, not a public API boundary. The device itself rejects invalid slots harmlessly.
